@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.10)
 project(client)
 
-set(CLIENT_LIB client)
+set(CLIENT_LIB client_cs)
 
 file(GLOB CS_CLIENT_SRC "*.cpp")
 file(GLOB CS_EV_SRC "events/*.cpp")

@@ -6,19 +6,16 @@ set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_CURRENT_SOURCE_DIR}/cmake/")
 include(LibraryNaming)
 # include(ExternalProject)
 
-# for extras packaging
-find_package(Python COMPONENTS Interpreter REQUIRED)
-
-if (Python_FOUND)
-	message(STATUS "Python interpreter found: ${Python_EXECUTABLE}")
-else()
-	message(FATAL_ERROR "Python not found. Please install Python.")
+if(DIII4A)
+set(CS16_C_FLAGS "-Wno-ignored-attributes")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${CS16_C_FLAGS}")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${CS16_C_FLAGS}")
 endif()
 
-option(BUILD_CLIENT "Build client library." ON)
-option(BUILD_MAINUI "Build menu library." ON)
-option(BUILD_SERVER "Build server library." ON)
 
+set(BUILD_CLIENT ON)
+set(BUILD_MAINUI ON)
+set(BUILD_SERVER ON)
 set(GAME_DIR "cstrike" CACHE STRING "Game directory name.")
 set(CLIENT_INSTALL_DIR "cl_dlls" CACHE STRING "Client library location.")
 set(SERVER_INSTALL_DIR "dlls" CACHE STRING "Server library location.")
@@ -56,7 +53,7 @@ if(BUILD_SERVER)
 	# 	INSTALL_COMMAND meson install -C build --destdir ${CMAKE_INSTALL_PREFIX}
 	# )
 	add_subdirectory(3rdparty/yapb)
-	set_target_postfix(yapb)
+	set_target_postfix(cs16_yapb)
 
 	set(XASH_COMPAT ON CACHE BOOL "" FORCE)
 	add_subdirectory(3rdparty/ReGameDLL_CS)
@@ -68,6 +65,7 @@ if(BUILD_MAINUI)
 	add_subdirectory(3rdparty/mainui_cpp)
 endif()
 
+if(NOT DIII4A) #k: don't package extras
 set(GRAPHS_OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/graphs")
 
 execute_process(
@@ -134,9 +132,6 @@ if(WIN32)
 elseif(VITA)
 	set(CPACK_GENERATOR "ZIP")
 	set(CPACK_PACKAGE_FILE_NAME "CS16Client-PSVita")
-elseif(APPLE)
-	set(CPACK_GENERATOR "ZIP")
-	set(CPACK_PACKAGE_FILE_NAME "CS16Client-macOS-${CMAKE_SYSTEM_PROCESSOR}")
 else()
 	set(CPACK_GENERATOR "TGZ")
 	set(CPACK_PACKAGE_FILE_NAME "CS16Client-${CMAKE_SYSTEM_NAME}-${CMAKE_SYSTEM_PROCESSOR}")
@@ -145,3 +140,4 @@ endif()
 set(CPACK_INCLUDE_TOPLEVEL_DIRECTORY OFF)
 
 include(CPack)
+endif()
